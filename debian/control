@@ -59,10 +59,10 @@ Recommends: regolith-sway-background,
   regolith-sway-grimshot,
   regolith-sway-gsd,
   regolith-sway-gtklock,
+  regolith-sway-cosmic-idle,
   regolith-sway-i3status-rs,
   regolith-sway-ilia,
   regolith-sway-kbd-layout,
-  regolith-sway-media-keys,
   regolith-sway-media-keys,
   regolith-sway-next-workspace,
   regolith-sway-polkit,
@@ -208,25 +208,25 @@ Package: regolith-sway-control-center-regolith
 Architecture: any
 Depends: ${misc:Depends},
   regolith-wm-config,
-  regolith-control-center,
-  gnome-settings-daemon
+  cosmic-settings,
+  cosmic-files
 Provides: regolith-wm-control-center
 Conflicts: regolith-wm-gnome, regolith-sway-control-center-gnome
 Replaces: regolith-wm-gnome, regolith-sway-control-center-gnome
-Description: regolith and gnome integrations for system management
- Launch regolith settings app for system management.
+Description: Regolith and COSMIC integrations for system management
+ Launch COSMIC settings and file manager for system management.
 
 Package: regolith-sway-control-center-gnome
 Architecture: any
 Depends: ${misc:Depends},
   regolith-wm-config,
-  gnome-control-center,
-  gnome-settings-daemon
+  cosmic-settings,
+  cosmic-files
 Provides: regolith-wm-control-center
 Conflicts: regolith-wm-gnome, regolith-sway-control-center-regolith
 Replaces: regolith-wm-gnome, regolith-sway-control-center-regolith
-Description: regolith and gnome integrations for system management
- Launch gnome settings app for system management.
+Description: COSMIC integrations for system management
+ Launch COSMIC settings and file manager for system management.
 
 Package: regolith-i3-control-center-gnome
 Architecture: any
@@ -322,17 +322,20 @@ Description: Configuration for screensharing
 Package: regolith-sway-gsd
 Architecture: any
 Depends: ${misc:Depends},
+  cosmic-settings-daemon,
   regolith-inputd (>=0.3.0),
   regolith-powerd (>=0.3.0),
   regolith-displayd (>=0.3.0),
   regolith-wm-config (>=4.6.1)
 Description: Configuration for providing functionality equivalent
-  to gnome-settings-daemon.
+  to gnome-settings-daemon with selected COSMIC Wayland components.
 
 Package: regolith-sway-media-keys
 Architecture: any
 Depends: ${misc:Depends},
+  brightnessctl,
   playerctl,
+  pulseaudio-utils,
   regolith-avizo,
   regolith-wm-config
 Description: Configuration for providing media key functionality
@@ -347,21 +350,23 @@ Description: Configuration for providing media key functionality
 Package: regolith-sway-background
 Architecture: any
 Depends: ${misc:Depends},
+    cosmic-bg,
     libxml2-utils,
     file,
     jq,
     trawlcat,
     regolith-wm-config
-Description: Configuration for providing media key functionality
+Description: Configuration for providing COSMIC background functionality
 
 
 Package: regolith-sway-polkit
 Architecture: any
 Depends: ${misc:Depends},
+    cosmic-osd,
     mate-polkit-bin,
     regolith-wm-config
 Conflicts: regolith-sway-polkit-xwayland
-Description: Configuration for providing media key functionality
+Description: Configuration for providing policykit and OSD helpers
 
 Package: regolith-sway-polkit-xwayland
 Architecture: any
@@ -378,6 +383,14 @@ Depends: ${misc:Depends},
     trawlcat,
     regolith-wm-config,
 Description: Configuration for using gtklock as the default locker
+
+Package: regolith-sway-cosmic-idle
+Architecture: any
+Depends: ${misc:Depends},
+    cosmic-idle,
+    regolith-wm-config
+Description: Configuration for using cosmic-idle in Sway
+
 
 Package: regolith-sway-unclutter
 Architecture: any
