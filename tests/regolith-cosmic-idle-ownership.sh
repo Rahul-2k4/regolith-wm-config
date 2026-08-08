@@ -19,7 +19,9 @@ fi
 grep -Fqx 'Package: regolith-sway-cosmic-idle' "$CONTROL" || fail "native idle package was removed instead of made explicit"
 grep -Fqx '    cosmic-idle,' <(sed -n '/^Package: regolith-sway-cosmic-idle$/,/^Package:/p' "$CONTROL") || fail "native idle package no longer depends on cosmic-idle"
 [ -f "$ROOT_DIR/usr/share/regolith/sway/config.d/82_cosmic_idle" ] || fail "native idle experiment config was removed"
-grep -Fqx 'exec cosmic-idle' "$ROOT_DIR/usr/share/regolith/sway/config.d/82_cosmic_idle" || fail "native idle experiment config changed"
+if grep -Fqx 'exec cosmic-idle' "$ROOT_DIR/usr/share/regolith/sway/config.d/82_cosmic_idle"; then
+    fail "native cosmic-idle command is still a second idle owner"
+fi
 [ -f "$ROOT_DIR/usr/share/regolith/sway/config.d/42_gtklock" ] || fail "fallback lock config was removed"
 
 echo "COSMIC WM idle ownership: PASS"
