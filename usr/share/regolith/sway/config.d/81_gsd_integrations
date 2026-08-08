@@ -1,4 +1,4 @@
-exec_always systemctl restart --user regolith-init-kanshi.service
+exec_always sh -c '[ "${XDG_CURRENT_DESKTOP:-}" = GNOME ] && systemctl restart --user regolith-init-kanshi.service'
 
 # Set the default input method to none
 exec_always im-config -n none
