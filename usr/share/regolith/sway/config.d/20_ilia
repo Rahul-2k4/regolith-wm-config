@@ -1,5 +1,5 @@
 # Load stylesheet if exists
-set_from_resource $ilia.stylesheet ilia.stylesheet
+set_from_resource $ilia.stylesheet ilia.stylesheet ""
 
 ## Launch // Application // <> Space ##
 set_from_resource $wm.binding.launcher.app wm.binding.launcher.app space
