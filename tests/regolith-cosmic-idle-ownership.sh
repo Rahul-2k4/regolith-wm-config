@@ -1,6 +1,7 @@
 #!/bin/sh
 set -eu
 
+base_commit=31306b2902140b1421749a07c99bb67781ba5ac1
 control=debian/control
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
@@ -31,6 +32,12 @@ field_contains() {
   ' "$block"
 }
 
+git show "$base_commit:$control" > "$tmp/base-control"
+package_block "$control" regolith-sway-control-center-gnome > "$tmp/current-sway-gnome"
+package_block "$tmp/base-control" regolith-sway-control-center-gnome > "$tmp/base-sway-gnome"
+cmp -s "$tmp/current-sway-gnome" "$tmp/base-sway-gnome"
+git show "$base_commit:usr/share/regolith/sway/config.d/60_gnome_config_keybindings" > "$tmp/base-gnome-keybindings"
+cmp -s usr/share/regolith/sway/config.d/60_gnome_config_keybindings "$tmp/base-gnome-keybindings"
 awk '
   /^Package: regolith-sway-root-config$/ { package = 1; next }
   /^Package: / { package = 0 }
@@ -54,9 +61,6 @@ grep -Fxq 'usr/share/regolith/sway/config.d/82_cosmic_idle' debian/regolith-sway
 test "$(cat usr/share/regolith/sway/config.d/82_cosmic_idle)" = 'exec cosmic-idle'
 
 package_block "$control" regolith-sway-control-center-gnome > "$tmp/sway-gnome"
-field_contains "$tmp/sway-gnome" Depends 'regolith-wm-config,'
-field_contains "$tmp/sway-gnome" Depends 'cosmic-settings,'
-field_contains "$tmp/sway-gnome" Depends 'cosmic-files'
 field_contains "$tmp/sway-gnome" Provides 'regolith-wm-control-center'
 field_contains "$tmp/sway-gnome" Conflicts 'regolith-wm-gnome, regolith-sway-control-center-regolith'
 field_contains "$tmp/sway-gnome" Replaces 'regolith-wm-gnome, regolith-sway-control-center-regolith'
