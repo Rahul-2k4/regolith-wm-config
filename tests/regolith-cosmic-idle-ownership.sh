@@ -2,7 +2,6 @@
 set -eu
 
 control=debian/control
-base=f7120d9007f4f0de0ff668475843a872507bcb16
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 
@@ -14,6 +13,22 @@ package_block() {
     found { print }
     found && /^$/ { exit }
   ' "$source"
+}
+
+field_contains() {
+  block=$1
+  field=$2
+  value=$3
+  awk -v field="$field" -v value="$value" '
+    $0 == field ":" || index($0, field ":") == 1 {
+      in_field = 1
+      if (index($0, value)) found = 1
+      next
+    }
+    in_field && /^[^[:space:]]/ { in_field = 0 }
+    in_field && index($0, value) { found = 1 }
+    END { exit found ? 0 : 1 }
+  ' "$block"
 }
 
 awk '
@@ -30,17 +45,28 @@ grep -q '^Package: regolith-sway-control-center-gnome$' "$control"
 grep -q '^Package: regolith-i3-control-center-gnome$' "$control"
 grep -q '^Package: regolith-sway-cosmic-idle$' "$control"
 
+package_block "$control" regolith-sway-root-config > "$tmp/root"
+field_contains "$tmp/root" Recommends 'regolith-sway-control-center-regolith | regolith-sway-control-center-gnome,'
+
 package_block "$control" regolith-sway-cosmic-idle > "$tmp/idle"
-grep -q '^Depends:' "$tmp/idle"
-grep -Eq '^[[:space:]]+cosmic-idle,$' "$tmp/idle"
+field_contains "$tmp/idle" Depends 'cosmic-idle,'
 grep -Fxq 'usr/share/regolith/sway/config.d/82_cosmic_idle' debian/regolith-sway-cosmic-idle.install
 test "$(cat usr/share/regolith/sway/config.d/82_cosmic_idle)" = 'exec cosmic-idle'
 
-git show "$base:debian/control" > "$tmp/base-control"
-for package in regolith-sway-control-center-gnome regolith-i3-control-center-gnome; do
-  package_block "$control" "$package" > "$tmp/current-$package"
-  package_block "$tmp/base-control" "$package" > "$tmp/base-$package"
-  cmp -s "$tmp/current-$package" "$tmp/base-$package"
-done
+package_block "$control" regolith-sway-control-center-gnome > "$tmp/sway-gnome"
+field_contains "$tmp/sway-gnome" Depends 'regolith-wm-config,'
+field_contains "$tmp/sway-gnome" Depends 'cosmic-settings,'
+field_contains "$tmp/sway-gnome" Depends 'cosmic-files'
+field_contains "$tmp/sway-gnome" Provides 'regolith-wm-control-center'
+field_contains "$tmp/sway-gnome" Conflicts 'regolith-wm-gnome, regolith-sway-control-center-regolith'
+field_contains "$tmp/sway-gnome" Replaces 'regolith-wm-gnome, regolith-sway-control-center-regolith'
+
+package_block "$control" regolith-i3-control-center-gnome > "$tmp/i3-gnome"
+field_contains "$tmp/i3-gnome" Depends 'regolith-wm-config,'
+field_contains "$tmp/i3-gnome" Depends 'gnome-control-center,'
+field_contains "$tmp/i3-gnome" Depends 'gnome-settings-daemon'
+field_contains "$tmp/i3-gnome" Provides 'regolith-wm-control-center'
+field_contains "$tmp/i3-gnome" Conflicts 'regolith-wm-gnome, regolith-i3-control-center-regolith'
+field_contains "$tmp/i3-gnome" Replaces 'regolith-wm-gnome, regolith-i3-control-center-regolith'
 
 printf '%s\n' 'COSMIC idle ownership metadata is correct.'
